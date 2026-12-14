@@ -165,8 +165,6 @@ def main():
         ['/usr/bin/sw_vers', '-buildVersion'], text=True).strip()
     if LAB_BUILDS and build != LAB_BUILDS[0]:
         raise SystemExit(f'Experimental probe requires exact build {LAB_BUILDS[0]}')
-    if build == '25G429' and LAB_BUILDS != ('25G429',):
-        raise SystemExit('Explicit EXS_V6_EXPERIMENTAL_25G429=1 required')
     if build not in ('25G241', '25G332', '25G342', '25G429'):
         raise SystemExit(f'Unvalidated build: {build}')
     if os.environ.get('EXS_V6_TEST_CHILD'):

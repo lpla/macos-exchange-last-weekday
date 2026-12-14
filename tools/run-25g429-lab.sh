@@ -32,4 +32,4 @@ print -- "PHASE 4: three fresh isolated subprocesses (normal, transient, mismatc
 EXS_V6_EXPERIMENTAL_25G429=1 /usr/bin/env python3 tools/probe_coldboot.py
 
 print -- "ISOLATED_LAB_PASSED for 25G429. No live daemon or calendar was modified."
-print -- "This is NOT approval for privileged installation: live deployment and rollback remain untested."
+print -- "This isolated result alone is NOT approval for privileged installation; review deployment and rollback separately."
