@@ -40,6 +40,25 @@ class BuildGateTests(unittest.TestCase):
         self.assertNotIn("sudo ", lab)
         self.assertNotIn("launchctl ", lab)
 
+    def test_25g429_requires_explicit_laboratory_opt_in(self):
+        self.assertIn("25G429)", BUILD)
+        self.assertIn('"$1" == "--experimental-25G429"', BUILD)
+        self.assertIn('out_dir="build/experimental-25G429"', BUILD)
+        self.assertNotIn("25G241|25G332|25G342|25G429)", BUILD)
+        probe = (ROOT / "tools" / "probe_coldboot.py").read_text()
+        self.assertIn("EXS_V6_EXPERIMENTAL_25G429=1 required", probe)
+        self.assertIn("Select only one exact-build laboratory", probe)
+
+    def test_25g429_lab_isolated(self):
+        lab = (ROOT / "tools" / "run-25g429-lab.sh").read_text()
+        self.assertIn("26.7.4", lab)
+        self.assertIn("25G429", lab)
+        self.assertIn("--experimental-25G429", lab)
+        self.assertIn("EXS_V6_EXPERIMENTAL_25G429=1", lab)
+        self.assertLess(lab.index("isolated_eventkit_probe.py"), lab.index("tools/build.sh"))
+        self.assertNotIn("sudo ", lab)
+        self.assertNotIn("launchctl ", lab)
+
     def test_fault_injection_and_mismatch_separate(self):
         self.assertIn('X-TEST-MISMATCH', BUILD)
         self.assertIn('EXS_LAB_TRANSIENT_FAIL_COUNT=8', BUILD)

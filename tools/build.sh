@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Build only for individually validated Intel macOS builds.
-# The 25G342 lab keeps optional test artifacts separate from normal builds.
+# Lab builds use separate artifacts; 25G429 is a laboratory-only candidate.
 # No installation, SIP modification, daemon operations or calendar access.
 set -euo pipefail
 cd "${0:A:h}/.."
@@ -22,8 +22,15 @@ case "$running_build" in
       exit 1
     fi
     ;;
+  25G429)
+    [[ $# == 1 && "$1" == "--experimental-25G429" ]] || {
+      print -u2 -- "25G429 requires isolated validation: run zsh tools/run-25g429-lab.sh."
+      exit 1
+    }
+    out_dir="build/experimental-25G429"
+    ;;
   *)
-    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342)."
+    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342; laboratory only: 25G429)."
     exit 1
     ;;
 esac
@@ -52,6 +59,9 @@ for f in "$out_dir/libExchangeLastWeekdayFix.v6.dylib" \
   /usr/bin/codesign --verify -v "$f"
 done
 print -- "Built three local Intel research artifacts for $running_build in $out_dir; no system modifications."
-if [[ "$out_dir" == build/experimental-25G342 ]]; then
+if [[ "$out_dir" == build/experimental-* ]]; then
   print -- "ISOLATED LAB ARTIFACTS: do not install or inject the test variants."
+fi
+if [[ "$running_build" == 25G429 ]]; then
+  print -- "25G429 compatibility is not yet validated. Isolated tests only."
 fi

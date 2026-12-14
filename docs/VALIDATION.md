@@ -43,16 +43,21 @@ An Intel `x86_64` Mac running **macOS 26.7.3, exact build `25G342`**, executed `
 - A separately supplied, state-specific continuation (`resume_25g342.py`) confirmed the journal `RESTORED_NATIVE`, the new on-disk dylib digest `75b240444c7f2a64eadaa7bf2a7da79663ef5b0e80049486231ae967694bf321`, the preserved agents and native topology. It allowed the transitional `xpcproxy` state to resolve before verification.
 - The resumed live deployment returned **`HOOKS_ACTIVE` in PID 63638** and **`UPGRADE_OK`**; the passive monitor was enabled, reported `Runtime hook evidence: OBSERVED_ACTIVE_RECENTLY` and `STATIC_OK` for 25G342. Both hooks were observed in the live daemon.
 - **Functional confirmation:** the user verified that the previously missing Exchange occurrences appear correctly in Apple Calendar **and** that creating a new recurrence of the previously affected type works with the 25G342 patch active. No account reimport was reported necessary for these checks.
-- **Still pending:** persistence following a full reboot and a dedicated post-cutover restore-native test on 25G342. The ad hoc local migration and recovery continuation are not published as generally reusable tooling.
+- **Post-reboot functional confirmation:** the user confirmed on 10 November 2026 that everything continued to work after restarting the Mac. No fresh process-level log was supplied.
+- **Still pending:** a dedicated post-cutover restore-native test on 25G342. The ad hoc local migration and recovery continuation are not published as generally reusable tooling.
 
-The laboratory reported `ISOLATED_LAB_PASSED` without changing any calendar or Exchange account during the isolated tests. Subsequent attended deployment established **live daemon hook activation and functional recurrence correctness** on this particular Intel 25G342 host. This is not a general deployment guarantee; full reboot persistence and a fresh 25G342 rollback test remain pending.
+The laboratory reported `ISOLATED_LAB_PASSED` without changing any calendar or Exchange account during the isolated tests. Subsequent attended deployment established **live daemon hook activation and functional recurrence correctness** on this particular Intel 25G342 host. This is not a general deployment guarantee; functional persistence after reboot was subsequently reported; a fresh 25G342 rollback test remains pending.
+
+## Tahoe 26.7.4 investigation (14 December 2026)
+
+The newly released Intel Tahoe build `25G429` has an exact-build laboratory opt-in and separate build output. No host test results have yet been supplied. The previous three builds remain the only validated standard targets. The stock converter, isolated hook activation, mismatch refusal, live Exchange behaviour and post-reboot operation must be assessed separately; no new deployment claim is made.
 
 ## Not tested or not established
 
 - SIP-enabled operation of the experimental v6 library: **not supported**.
 - Tahoe on an OpenCore Legacy Patcher Mac: **not tested**. Earlier Sequoia observations only demonstrated the missing-occurrence symptom, not patch compatibility.
 - Apple Silicon: **not tested** and intentionally rejected by the build configuration.
-- Live deployment on builds other than `25G241`, `25G332` and `25G342`: **not established**. For `25G342`, the live daemon hooks and end-user recurrence behaviour were confirmed on one Intel Mac, but reboot persistence has not yet been checked. Later builds are untested and rejected.
+- Live deployment on builds other than `25G241`, `25G332` and `25G342`: **not established**. For `25G342`, the live daemon hooks and end-user recurrence behaviour were confirmed on one Intel Mac, and functional persistence after reboot was reported by the user. Later builds are untested and rejected.
 - Full absence of races when simultaneously installing two Objective-C method hooks: **not established**. Coordination is internal to this library, not with arbitrary runtime callers.
 - Automatic compatibility with later Apple private API changes: **not established**.
 - Direct capture of the authoritative EWS/Graph payload for the original meeting: **not performed**.

@@ -13,7 +13,7 @@ The core mismatch is `BYDAY=5TU` versus the expected `BYDAY=-1TU`. Apple EventKi
 - An experimental Objective-C **v6** library normalized the conversion in both directions (`5 → -1` on import, `-1 → 5` on export). On the tested Intel build, it was verified in the live Exchange daemon, after cold boots and during multiple recurring-series editing scenarios.
 - The v6 library was later **fully uninstalled**. Apple's original Exchange service was restored; it synchronized non-recurring events after reboot with **System Integrity Protection (SIP) enabled**. This is a rollback verification, **not** evidence that Apple has fixed the last-weekday bug.
 - On **27 October 2026**, an independently prepared v6 candidate was validated on the same Intel research Mac after upgrading to **macOS Tahoe 26.7.2, build `25G332`**. Both hooks were verified in the live Exchange daemon and again following a reboot. Previously missing Exchange recurrences reappeared after disabling and re-enabling the Exchange account to force reimport. The root-owned passive health monitor also registered after reboot. This is one-system experimental validation, not a general compatibility guarantee.
-- On **10 November 2026**, the v6 candidate was validated in isolated subprocesses and then in the live Exchange service on an Intel Mac running **Tahoe 26.7.3, build `25G342`**. Both hooks were observed in process, the previously missing occurrences appeared in Apple Calendar, and the user confirmed that creating a new affected recurrence worked. A passive monitor reported `STATIC_OK`; persistence after reboot remains untested for this build.
+- On **10 November 2026**, the v6 candidate was validated in isolated subprocesses and then in the live Exchange service on an Intel Mac running **Tahoe 26.7.3, build `25G342`**. Both hooks were observed in process, the previously missing occurrences appeared in Apple Calendar, and the user confirmed that creating a new affected recurrence worked. A passive monitor reported `STATIC_OK`; the user subsequently confirmed correct calendar behaviour after reboot (no new post-reboot hook log was supplied).
 - The checked-in Objective-C core retains the exact-build and private-ABI guards. The build script supports `25G241`, `25G332` and `25G342` on Intel, but **the machine-specific privileged deployment and recovery scripts are not public installers**. See the validation notes.
 - No SIP-compatible automatic patch was developed. **Tahoe with OpenCore Legacy Patcher and Apple Silicon remain untested**.
 
@@ -69,6 +69,16 @@ Isolated success alone does not establish compatibility with future builds. Befo
 The first attended migration of the existing 25G332 installation encountered a transient `xpcproxy` launch state and deliberately fell back to the native Apple Exchange service. A machine-specific recovery continuation then activated the signed 25G342 candidate, verified both hooks in the live process and enabled the health monitor. Existing and newly created affected recurring events were subsequently confirmed in Apple Calendar.
 
 **The machine-specific migration and recovery scripts are deliberately excluded from this public repository:** they are not vetted as general-purpose installers and must not be reused on another Mac. See [validation details](docs/VALIDATION.md) for the evidence and remaining persistence limitation.
+
+## Tahoe 26.7.4 (25G429) compatibility investigation
+
+The release dated 14 December 2026 is build `25G429`. This branch adds an explicitly isolated candidate and test workflow, **not validated live support**. On the exact Intel build, run:
+
+```zsh
+zsh tools/run-25g429-lab.sh
+```
+
+The lab first tests Apple's unmodified converter, then builds exact-build candidates in `build/experimental-25G429` and runs the normal, transient and deliberate-mismatch probes. It does not change the installed Exchange service or SIP. If the stock converter no longer reproduces the defect, stop and investigate rather than deploying a patch. Standard builds continue to accept only the three previously validated builds. The new build requires a successful host test before promotion.
 
 ## Workaround and warnings
 
