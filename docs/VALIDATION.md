@@ -50,7 +50,9 @@ The laboratory reported `ISOLATED_LAB_PASSED` without changing any calendar or E
 
 ## Tahoe 26.7.4 investigation (14 December 2026)
 
-The newly released Intel Tahoe build `25G429` has an exact-build laboratory opt-in and separate build output. No host test results have yet been supplied. The previous three builds remain the only validated standard targets. The stock converter, isolated hook activation, mismatch refusal, live Exchange behaviour and post-reboot operation must be assessed separately; no new deployment claim is made.
+On 14 December 2026 the Intel research Mac running Tahoe 26.7.4 (`25G429`) completed the exact-build compatibility laboratory. Ten portable tests passed locally, and GitHub Actions run 49385690624 passed. The unmodified Apple converter still passes EXS ordinal 5 through as EventKit week number 5. All three local artifacts passed signature verification. The normal probe installed both hooks via source 2 after three attempts; the fault-injected transient probe installed via source 3 after nine attempts. Both preserved ordinal 4 and converted 5 to -1 on import and -1 to 5 on export. The intentional mismatch refused both hooks with result -5 and preserved the stock conversion. The lab reported `ISOLATED_LAB_PASSED`.
+
+The locally tested normal candidate has SHA-256 `dd10bde98c3e2f6972c4bd0b5071f43c55c4c953cda303696f47c333da825a37`. The previously installed 25G342 library remained on disk with SHA-256 `75b240444c7f2a64eadaa7bf2a7da79663ef5b0e80049486231ae967694bf321`; its live service (PID 656) explicitly refused activation on 25G429, and the passive monitor correctly returned `INCOMPATIBLE_PLATFORM`. Thus isolated compatibility is verified, but live 25G429 recurrence correctness and persistence are not yet established. No account or calendar was modified by these tests.
 
 ## Not tested or not established
 
