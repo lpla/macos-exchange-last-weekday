@@ -33,7 +33,7 @@ The exact production network payload was not packet-captured. The evidence is st
 1. **Import**: call the original converter and replace any returned `EKRecurrenceDayOfWeek` with `weekNumber=5` by a corresponding object with `weekNumber=-1`.
 2. **Export**: call the original converter and, if the input days are exclusively last-weekday (`weekNumber=-1`), normalize `EXSCalendarItemProperties.recurrenceDayOfWeekIndex` to 5.
 
-The module checks the exact build compiled into `EXS_EXPECTED_BUILD` (`25G241`, `25G332`, or `25G342` in the supported build script), Intel architecture, the Objective-C method encodings, and implementation origins before installing both method replacements. It is intentionally fail-closed when those assumptions do not hold.
+The module checks the exact build compiled into `EXS_EXPECTED_BUILD` (`25G241`, `25G332`, `25G342`, or `25G429` in the supported build script), Intel architecture, the Objective-C method encodings, and implementation origins before installing both method replacements. It is intentionally fail-closed when those assumptions do not hold.
 
 ## Imported recurrence persistence and observability (Tahoe 25G332)
 
@@ -43,7 +43,7 @@ Following a reboot, a fresh process loaded the candidate and the fallback worker
 
 A logging pitfall was observed during monitor activation: `os_log_info` records previously visible for a live process were later unavailable even though its PID had not changed and the recurrence had been functionally verified. Therefore, the absence of retained installation logs must be treated as **unconfirmed**, not as a proof that hooks were removed. The local installer had also rejected a protected journal file because its unprivileged check could not traverse a root-owned `0700` directory. Both issues are in deployment verification, not the recurrence conversion itself.
 
-These deployment scripts and binaries are **not published**. The Objective-C source matches the `25G332` validated candidate sources byte-for-byte. On this branch, `tools/build.sh` provides an exact compile-time build gate for `25G241`, `25G332`, and the live-tested `25G342`. No publicly vetted installation mechanism is provided, and untested future builds remain rejected.
+These deployment scripts and binaries are **not published**. The Objective-C source matches the `25G332` validated candidate sources byte-for-byte. The build script provides an exact compile-time gate for `25G241`, `25G332`, `25G342`, and `25G429`. No publicly vetted installation mechanism is provided, and untested future builds remain rejected.
 
 
 `src/Autoload.m` attempts installation in the constructor, after relevant `dlopen` returns, and via a fallback worker. This improves late class-registration handling but does not guarantee no callback runs before the hooks are installed.
@@ -52,4 +52,8 @@ These deployment scripts and binaries are **not published**. The Objective-C sou
 
 The unmodified private converter still returned week number `5` for EXS ordinal `5` on the release build `25G342`. The same Objective-C v6 source compiled and passed the normal startup, fault-injected deferred startup and deliberate build-mismatch tests in separate subprocesses. An attended update of the persistent custom ExchangeSync service encountered a transient `xpcproxy` launch state that the initial verifier incorrectly rejected. The native Apple daemon was restored automatically; a separately validated, state-specific continuation subsequently installed both hooks in the live `exchangesyncd` process (PID 63638) and enabled the monitor.
 
-The user then confirmed that existing affected Exchange occurrences were present in Apple Calendar and that a newly created affected recurrence worked correctly. The 25G342 deployment has **not yet been checked after another reboot**. Privileged migration scripts remain excluded from the public repository pending a genuinely reusable and reviewed deployment strategy.
+The user then confirmed that existing affected Exchange occurrences were present in Apple Calendar and that a newly created affected recurrence worked correctly. The user subsequently reported correct Calendar behaviour after reboot on 10 November 2026; no fresh post-reboot hook log was supplied. Privileged migration scripts remain excluded from the public repository pending a genuinely reusable and reviewed deployment strategy.
+
+## Follow-up on Tahoe 25G429 (14 December 2026)
+
+The stock converter still passed ordinal 5 through unchanged. Ten portable tests and all three isolated probes passed. A state-specific local migration succeeded on the first attempt, with both hooks verified in PID 4607 and the updated monitor reporting `OBSERVED_ACTIVE_RECENTLY` and `STATIC_OK`. The user confirmed affected existing and new recurrences worked, including after reboot. No fresh post-reboot hook log was supplied, and rollback was not needed or exercised. Exact-build compilation support is now enabled for 25G429; no privileged updater is published.

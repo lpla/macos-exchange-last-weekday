@@ -19,8 +19,14 @@ PLUGIN = ('/System/Library/PrivateFrameworks/ExchangeSync.framework/Versions/A/'
 # The experimental candidate lives outside the validated build output.
 # The flag must be carried into each fresh child subprocess.
 BUILT = ROOT / 'build'
-if os.environ.get('EXS_V6_EXPERIMENTAL_25G342') == '1':
-    BUILT = BUILT / 'experimental-25G342'
+LAB_BUILDS = tuple(
+    build for build in ('25G342', '25G429')
+    if os.environ.get(f'EXS_V6_EXPERIMENTAL_{build}') == '1'
+)
+if len(LAB_BUILDS) > 1:
+    raise SystemExit('Select only one exact-build laboratory')
+if LAB_BUILDS:
+    BUILT = BUILT / f'experimental-{LAB_BUILDS[0]}'
 
 
 def objc_api(objc, name, restype, *args):
@@ -157,12 +163,9 @@ def main():
         raise SystemExit('This probe requires macOS Intel x86_64')
     build = subprocess.check_output(
         ['/usr/bin/sw_vers', '-buildVersion'], text=True).strip()
-    experimental = os.environ.get('EXS_V6_EXPERIMENTAL_25G342') == '1'
-    if experimental and build != '25G342':
-        raise SystemExit('Experimental probe allowed only on exact build 25G342')
-    if build == '25G342' and not experimental:
-        raise SystemExit('Explicit EXS_V6_EXPERIMENTAL_25G342=1 required')
-    if build not in ('25G241', '25G332', '25G342'):
+    if LAB_BUILDS and build != LAB_BUILDS[0]:
+        raise SystemExit(f'Experimental probe requires exact build {LAB_BUILDS[0]}')
+    if build not in ('25G241', '25G332', '25G342', '25G429'):
         raise SystemExit(f'Unvalidated build: {build}')
     if os.environ.get('EXS_V6_TEST_CHILD'):
         child(os.environ['EXS_V6_TEST_CHILD'])
