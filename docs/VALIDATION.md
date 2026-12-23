@@ -60,11 +60,17 @@ The state-specific local updater completed its preflight, verified the old and n
 
 ## Tahoe 26.7.5 investigation (build 25G450)
 
-**Pending on-device verification.** The opt-in laboratory targets native Intel `25G450` only. Portable tests simulate platform checks and child selection. They cannot establish the behaviour of Apple's private converter.
+On 23 December 2026 the lab passed on an Intel Mac running 26.7.5 (`25G450`). All 14 portable tests passed. The unmodified converter still returned Tuesday week number 5 for EXS ordinal 5 and preserved 1 through 4 and -1. All three local library signatures verified.
 
-1. Run `zsh tools/run-25g450-lab.sh` without elevated privileges. Record the stock conversion table. Stop if Apple already maps ordinal 5 to -1 or if the converter differs from the known baseline.
-2. On the affected baseline, expect the normal and transient probes to preserve 4 and map 5 to -1 on import and -1 to 5 on export. The deliberate mismatch must refuse activation and leave both directions unchanged.
-3. Record the normal candidate digest and `ISOLATED_LAB_PASSED` from the same run. Live activation, monitor status, existing and new series, persistence after restart and recovery all require separate evidence.
+| Isolated process | Observed result |
+| --- | --- |
+| Normal | Both hooks active after four attempts, installer source 2. |
+| Transient | Initial result -8, then both hooks active after nine attempts, installer source 3. |
+| Intentional mismatch | Result -5, no worker, neither hook active, stock conversions preserved. |
+
+Normal and transient runs mapped 5 to -1 on import and -1 to 5 on export and preserved 4 both ways. The lab reported `ISOLATED_LAB_PASSED`. The normal candidate's local SHA-256 was `0879ce6d927567a49fa0119313f1db7a55ecc577ce338c9cf746bfbd927b4dfd`.
+
+The subsequent audit identified the previously tested 25G429 library on disk and reported `INCOMPATIBLE_PLATFORM` and `UNCONFIRMED_BY_RECENT_LOGS`. The latter is inconclusive, distinct from an explicit runtime refusal. This establishes isolated compatibility only. Live activation on 25G450, monitor status after migration, existing and new series, reboot behaviour and recovery remain unverified.
 
 ## Not tested or not established
 

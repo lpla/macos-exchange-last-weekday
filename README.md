@@ -81,7 +81,9 @@ zsh tools/run-25g429-lab.sh
 
 The lab first tests Apple's unmodified converter, then builds exact-build candidates in `build/experimental-25G429` and runs the normal, transient and deliberate-mismatch probes. It does not change the installed Exchange service or SIP. If the stock converter no longer reproduces the defect, stop and investigate rather than deploying a patch. Standard builds now accept all four tested builds. The local migration succeeded without recovery; the privileged updater remains outside the public repository and is not a general-purpose installer.
 
-## Tahoe 26.7.5 (25G450) • isolated candidate
+## Tahoe 26.7.5 (25G450) isolated validation
+
+On 23 December 2026, the stock converter still returned 5 for the last Tuesday on one Intel Mac. The normal, transient and deliberate mismatch probes all passed. [Validation details](docs/VALIDATION.md#tahoe-2675-investigation-build-25g450) include the candidate digest. Live validation is pending.
 
 On a native Intel Mac running exactly 26.7.5 build `25G450`, use a regular user account with the Xcode Command Line Tools and Python 3 available.
 
