@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build only for individually validated Intel macOS builds.
+# Standard builds require individual Intel macOS validation.
 # Lab builds use separate artifacts for repeatable isolated validation.
 # No installation, SIP modification, daemon operations or calendar access.
 set -euo pipefail
@@ -14,18 +14,28 @@ running_arch="$(/usr/bin/uname -m)"
 
 out_dir="build"
 case "$running_build" in
-  25G241|25G332|25G342|25G429)
+  25G241|25G332|25G342|25G429|25G450)
+    if [[ "$running_build" == 25G450 ]]; then
+      translated="$(/usr/sbin/sysctl -in sysctl.proc_translated)"
+      if [[ "$(/usr/bin/sw_vers -productVersion)" != 26.7.5 ||
+            "${translated:-0}" != 0 || "$EUID" == 0 ]]; then
+        print -u2 -- "Requires macOS 26.7.5 on native Intel as a non-root user."
+        exit 1
+      fi
+    fi
     if [[ $# == 1 && "$1" == "--experimental-25G342" && "$running_build" == 25G342 ]]; then
       out_dir="build/experimental-25G342"
     elif [[ $# == 1 && "$1" == "--experimental-25G429" && "$running_build" == 25G429 ]]; then
       out_dir="build/experimental-25G429"
+    elif [[ $# == 1 && "$1" == "--experimental-25G450" && "$running_build" == 25G450 ]]; then
+      out_dir="build/experimental-25G450"
     elif (( $# != 0 )); then
       print -u2 -- "Unsupported build option. Use an exact-build laboratory option only on its matching build."
       exit 1
     fi
     ;;
   *)
-    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342, 25G429)."
+    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342, 25G429, 25G450)."
     exit 1
     ;;
 esac

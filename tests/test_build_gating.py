@@ -14,7 +14,7 @@ SOURCE = (ROOT / "src" / "ExchangeLastWeekdayFix.m").read_text()
 
 class BuildGateTests(unittest.TestCase):
     def test_exact_supported_intel_builds(self):
-        self.assertIn("25G241|25G332|25G342|25G429)", BUILD)
+        self.assertIn("25G241|25G332|25G342|25G429|25G450)", BUILD)
         self.assertIn('[[ "$running_arch" == x86_64 ]]', BUILD)
         self.assertIn('case "$running_build" in', BUILD)
         self.assertIn('Unvalidated macOS build:', BUILD)
@@ -45,7 +45,7 @@ class BuildGateTests(unittest.TestCase):
         self.assertIn('"$running_build" == 25G429', BUILD)
         self.assertIn('out_dir="build/experimental-25G429"', BUILD)
         probe = (ROOT / "tools" / "probe_coldboot.py").read_text()
-        self.assertIn("('25G241', '25G332', '25G342', '25G429')", probe)
+        self.assertIn("('25G241', '25G332', '25G342', '25G429', '25G450')", probe)
         self.assertIn("Experimental probe requires exact build", probe)
         self.assertIn("Select only one exact-build laboratory", probe)
 

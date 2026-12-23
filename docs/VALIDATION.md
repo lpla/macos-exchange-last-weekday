@@ -22,7 +22,7 @@
 - Two **local deployment-script** defects were found, separate from the Objective-C recurrence patch: (1) a root-owned journal under a `0700` directory was incorrectly inspected using a non-privileged file test, causing a false missing-file error; the local verification function was corrected to use privileged metadata checks. (2) the watch installer treated the absence of an `os_log_info` message in retained Unified Logging as evidence insufficient for activation. For this one installation, prior hook verification was accepted for the unchanged live PID. **That PID-specific temporary exception must not be reused or published as a general verification mechanism.**
 - The passive monitor already distinguishes `STATIC_OK_RUNTIME_UNCONFIRMED` from an actual static failure when historical log records are unavailable; the same distinction should be reflected in any future installer. A portable, persistent, process-bound attestation design has **not** yet been implemented.
 
-**Reproducibility boundary:** The checked-in Objective-C source matches the sources used by the local validated `25G332` candidate (both source SHA-256 values match). The build script compiles the exact running build gate for `25G241`, `25G332`, `25G342` or `25G429`. The resulting repository-built artifact has not yet been independently installed and verified on a clean machine, and the privileged deployment code is not included. This is reproducible **compilation support**, not a turnkey public installer.
+**Reproducibility boundary:** The checked-in Objective-C source matches the sources used by the local validated `25G332` candidate (both source SHA-256 values match). The build script compiles the exact running build gate for `25G241`, `25G332`, `25G342`, `25G429` or `25G450`. The resulting repository-built artifact has not yet been independently installed and verified on a clean machine, and the privileged deployment code is not included. This is reproducible **compilation support**, not a turnkey public installer.
 
 ## Tahoe 26.7.3 investigation (build 25G342)
 
@@ -58,12 +58,32 @@ The locally tested normal candidate has SHA-256 `dd10bde98c3e2f6972c4bd0b5071f43
 
 The state-specific local updater completed its preflight, verified the old and new SHA-256 digests, created its protected `upgrade-25G429` backup journal, and successfully migrated the existing persistent deployment. The replacement ExchangeSync process (PID 4607) reported `HOOKS_ACTIVE`. The updated monitor independently reported the expected 25G429 build, candidate digest, `OBSERVED_ACTIVE_RECENTLY` and `STATIC_OK`. The updater concluded `UPGRADE_OK` with the watcher enabled. No recovery was required. This establishes live activation of both hooks. The user subsequently confirmed existing and newly created affected recurrences in Apple Calendar and their correct behaviour after reboot. This establishes user-observed functional persistence, not direct post-reboot hook-log verification. Native-service rollback was not exercised on 25G429 because the migration succeeded. The privileged local migration script is not part of this public repository.
 
+## Tahoe 26.7.5 investigation (build 25G450)
+
+On 23 December 2026 the lab passed on an Intel Mac running 26.7.5 (`25G450`). All 14 portable tests passed. The unmodified converter still returned Tuesday week number 5 for EXS ordinal 5 and preserved 1 through 4 and -1. All three local library signatures verified.
+
+| Isolated process | Observed result |
+| --- | --- |
+| Normal | Both hooks active after four attempts, installer source 2. |
+| Transient | Initial result -8, then both hooks active after nine attempts, installer source 3. |
+| Intentional mismatch | Result -5, no worker, neither hook active, stock conversions preserved. |
+
+Normal and transient runs mapped 5 to -1 on import and -1 to 5 on export and preserved 4 both ways. The lab reported `ISOLATED_LAB_PASSED`. The normal candidate's local SHA-256 was `0879ce6d927567a49fa0119313f1db7a55ecc577ce338c9cf746bfbd927b4dfd`.
+
+The subsequent audit identified the previously tested 25G429 library on disk and reported `INCOMPATIBLE_PLATFORM` and `UNCONFIRMED_BY_RECENT_LOGS`. The latter is inconclusive, distinct from an explicit runtime refusal.
+
+### Live migration to 25G450 (23 December 2026)
+
+The local updater verified the 25G429 and 25G450 digests and completed the backup. It reported `HOOKS_ACTIVE` for the replacement ExchangeSync process (PID 67075). The monitor matched the installed digest to the normal candidate above and returned `OBSERVED_ACTIVE_RECENTLY` and `STATIC_OK`. The update completed with `UPGRADE_OK` and the watcher enabled.
+
+After reboot, the user confirmed that both existing and newly created affected events worked. The hook evidence above was captured before reboot. No new process log was supplied after reboot. The migration succeeded without exercising native rollback.
+
 ## Not tested or not established
 
 - SIP-enabled operation of the experimental v6 library: **not supported**.
 - Tahoe on an OpenCore Legacy Patcher Mac: **not tested**. Earlier Sequoia observations only demonstrated the missing-occurrence symptom, not patch compatibility.
 - Apple Silicon: **not tested** and intentionally rejected by the build configuration.
-- Live deployment on builds other than `25G241`, `25G332`, `25G342` and `25G429`: **not established**. For `25G342` and `25G429`, live hooks and functional recurrence correctness were confirmed on one Intel Mac, and the user reported functional persistence after reboot. Fresh post-reboot hook logs were not supplied for these two builds. Later builds are untested and rejected.
+- Live deployment on builds other than `25G241`, `25G332`, `25G342`, `25G429` and `25G450`: **not established**. For `25G342`, `25G429` and `25G450`, live hooks and functional recurrence correctness were confirmed on one Intel Mac, and the user reported functional persistence after reboot. Fresh post-reboot hook logs were not supplied for these three builds. Later builds remain unsupported.
 - Full absence of races when simultaneously installing two Objective-C method hooks: **not established**. Coordination is internal to this library, not with arbitrary runtime callers.
 - Automatic compatibility with later Apple private API changes: **not established**.
 - Direct capture of the authoritative EWS/Graph payload for the original meeting: **not performed**.
