@@ -15,7 +15,8 @@ The core mismatch is `BYDAY=5TU` versus the expected `BYDAY=-1TU`. Apple EventKi
 - On **27 October 2026**, an independently prepared v6 candidate was validated on the same Intel research Mac after upgrading to **macOS Tahoe 26.7.2, build `25G332`**. Both hooks were verified in the live Exchange daemon and again following a reboot. Previously missing Exchange recurrences reappeared after disabling and re-enabling the Exchange account to force reimport. The root-owned passive health monitor also registered after reboot. This is one-system experimental validation, not a general compatibility guarantee.
 - On **10 November 2026**, the v6 candidate was validated in isolated subprocesses and then in the live Exchange service on an Intel Mac running **Tahoe 26.7.3, build `25G342`**. Both hooks were observed in process, the previously missing occurrences appeared in Apple Calendar, and the user confirmed that creating a new affected recurrence worked. A passive monitor reported `STATIC_OK`; the user subsequently confirmed correct calendar behaviour after reboot (no new post-reboot hook log was supplied).
 - On **14 December 2026**, Tahoe 26.7.4 (`25G429`) passed all ten portable tests, the isolated converter and startup probes, and a successful live migration on the same Intel Mac. Both hooks and the health monitor were verified; the user confirmed existing and newly created affected recurrences and correct behaviour after reboot. No fresh post-reboot process log was supplied.
-- The checked-in Objective-C core retains the exact-build and private-ABI guards. The build script supports `25G241`, `25G332`, `25G342` and `25G429` on Intel, but **the machine-specific privileged deployment and recovery scripts are not public installers**. See the validation notes.
+- On **23 December 2026**, Tahoe 26.7.5 (`25G450`) passed isolated and live validation on an Intel Mac. Both hooks were active after migration. The user confirmed that existing and new affected events worked after reboot.
+- The checked-in Objective-C core retains the exact-build and private-ABI guards. The build script supports `25G241`, `25G332`, `25G342`, `25G429` and `25G450` on Intel, but **the machine-specific privileged deployment and recovery scripts are not public installers**. See the validation notes.
 - No SIP-compatible automatic patch was developed. **Tahoe with OpenCore Legacy Patcher and Apple Silicon remain untested**.
 
 See [technical findings](docs/FINDINGS.md) and [validation and limitations](docs/VALIDATION.md).
@@ -23,7 +24,7 @@ See [technical findings](docs/FINDINGS.md) and [validation and limitations](docs
 ## Repository contents
 
 - `src/`: Objective-C v6 experimental conversion patch and initialization hooks.
-- `tools/build.sh`: accepts the four individually tested Intel macOS builds (`25G241`, `25G332`, `25G342`, `25G429`), embeds the exact current OS build in the runtime compatibility gate and ad-hoc-signs three **local research artifacts**; **does not install them**.
+- `tools/build.sh`: accepts the five individually tested Intel macOS builds (`25G241`, `25G332`, `25G342`, `25G429`, `25G450`), embeds the exact current OS build in the runtime compatibility gate and ad-hoc-signs three **local research artifacts**; **does not install them**.
 - `tools/isolated_eventkit_probe.py`: probes the unmodified private Apple converter in a separate local process with synthetic data; does not access a calendar account.
 - `tools/probe_coldboot.py`: v6 isolated startup and bidirectional conversion tests with Apple private classes. It requires the experimental build artifacts and may crash an isolated process if Apple changes the private ABI.
 - `tools/missing_occurrences.py`: optional local `.ics` placeholder generator. **Not a sync repair**. Do not import blindly; manual placeholders can become inaccurate or duplicate genuine appointments.
@@ -45,7 +46,7 @@ The isolated probes require the appropriate **macOS Intel build** and may crash 
 
 ### Experimental build (not installation)
 
-On an Intel Mac running a tested build (`25G241`, `25G332`, `25G342` or `25G429`), with Xcode Command Line Tools:
+On an Intel Mac running a tested build (`25G241`, `25G332`, `25G342`, `25G429` or `25G450`), with Xcode Command Line Tools:
 
 ```zsh
 ./tools/build.sh
@@ -79,11 +80,11 @@ Tahoe 26.7.4 build `25G429` passed isolated and live functional validation, incl
 zsh tools/run-25g429-lab.sh
 ```
 
-The lab first tests Apple's unmodified converter, then builds exact-build candidates in `build/experimental-25G429` and runs the normal, transient and deliberate-mismatch probes. It does not change the installed Exchange service or SIP. If the stock converter no longer reproduces the defect, stop and investigate rather than deploying a patch. Standard builds now accept all four tested builds. The local migration succeeded without recovery; the privileged updater remains outside the public repository and is not a general-purpose installer.
+The lab first tests Apple's unmodified converter, then builds exact-build candidates in `build/experimental-25G429` and runs the normal, transient and deliberate-mismatch probes. It does not change the installed Exchange service or SIP. If the stock converter no longer reproduces the defect, stop and investigate rather than deploying a patch. The local migration succeeded without recovery; the privileged updater remains outside the public repository and is not a general-purpose installer.
 
-## Tahoe 26.7.5 (25G450) isolated validation
+## Tahoe 26.7.5 (25G450) validation
 
-On 23 December 2026, the stock converter still returned 5 for the last Tuesday on one Intel Mac. The normal, transient and deliberate mismatch probes all passed. [Validation details](docs/VALIDATION.md#tahoe-2675-investigation-build-25g450) include the candidate digest. Live validation is pending.
+On 23 December 2026, the stock converter still returned 5 for the last Tuesday on one Intel Mac. The normal, transient and deliberate mismatch probes all passed. [Validation details](docs/VALIDATION.md#tahoe-2675-investigation-build-25g450) include the candidate digest and live migration results.
 
 On a native Intel Mac running exactly 26.7.5 build `25G450`, use a regular user account with the Xcode Command Line Tools and Python 3 available.
 
@@ -93,7 +94,7 @@ zsh tools/run-25g450-lab.sh
 
 The lab checks Apple's converter with synthetic recurrence data first. If ordinal 5 already becomes -1, or any result differs from the previous baseline, it stops before compilation. Keep the output for review. On the known buggy baseline, it builds in `build/experimental-25G450`, verifies signatures, runs three isolated probes and prints the normal candidate's SHA-256 on success. A previous run's files do not establish success.
 
-The standard build still rejects `25G450`. A successful lab run does not change ExchangeSync, calendar data or the installed monitor. An older library built for `25G429` will refuse activation on this build. Check affected meetings in Outlook on the web until live behaviour is verified.
+The standard build also accepts `25G450` and keeps its output separate from the lab. A successful lab run does not change ExchangeSync, calendar data or the installed monitor. An older library built for `25G429` will refuse activation on this build. Check affected meetings in Outlook on the web until live behaviour is verified.
 
 ## Workaround and warnings
 

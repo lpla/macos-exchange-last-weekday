@@ -167,15 +167,15 @@ def main():
         ['/usr/bin/sw_vers', '-buildVersion'], text=True).strip()
     if LAB_BUILDS and build != LAB_BUILDS[0]:
         raise SystemExit(f'Experimental probe requires exact build {LAB_BUILDS[0]}')
-    if LAB_BUILDS == ('25G450',):
+    if build not in ('25G241', '25G332', '25G342', '25G429', '25G450'):
+        raise SystemExit(f'Unvalidated build: {build}')
+    if build == '25G450':
         version = subprocess.check_output(
             ['/usr/bin/sw_vers', '-productVersion'], text=True).strip()
         translated = subprocess.check_output(
             ['/usr/sbin/sysctl', '-in', 'sysctl.proc_translated'], text=True).strip()
         if version != '26.7.5' or translated not in ('', '0') or os.geteuid() == 0:
             raise SystemExit('25G450 requires macOS 26.7.5 on native Intel as a non-root user')
-    elif build not in ('25G241', '25G332', '25G342', '25G429'):
-        raise SystemExit(f'Unvalidated build: {build}')
     if os.environ.get('EXS_V6_TEST_CHILD'):
         child(os.environ['EXS_V6_TEST_CHILD'])
         return

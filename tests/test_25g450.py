@@ -10,13 +10,12 @@ FLAG = 'EXS_V6_EXPERIMENTAL_25G450'
 
 
 class Tahoe450Tests(unittest.TestCase):
-    def test_build_requires_explicit_opt_in(self):
+    def test_build_keeps_lab_output_separate(self):
         script = (TOOLS / 'build.sh').read_text()
-        gate = script.split('\n  25G450)\n', 1)[1].split(';;', 1)[0]
-        self.assertIn('"${1:-}" != "--experimental-25G450"', gate)
-        self.assertIn('$# != 1', gate)
-        self.assertIn('26.7.5', gate)
-        self.assertIn('out_dir="build/experimental-25G450"', gate)
+        self.assertIn('out_dir="build"', script)
+        self.assertIn('"$1" == "--experimental-25G450" && "$running_build" == 25G450', script)
+        self.assertIn('26.7.5', script)
+        self.assertIn('out_dir="build/experimental-25G450"', script)
 
     def test_lab_checks_stock_conversion_before_build_and_digest_last(self):
         lab = (TOOLS / 'run-25g450-lab.sh').read_text()
@@ -51,9 +50,19 @@ class Tahoe450Tests(unittest.TestCase):
                 self.assertEqual(Path(env['DYLD_INSERT_LIBRARIES']).parent,
                                  TOOLS.parent / 'build' / 'experimental-25G450')
 
-    def test_no_default_or_cross_build_probe(self):
+    def test_standard_probe_uses_standard_directory(self):
+        children = self.probe(flags=())
+        self.assertEqual(len(children), 3)
+        for env in children:
+            self.assertNotIn(FLAG, env)
+            self.assertEqual(Path(env['DYLD_INSERT_LIBRARIES']).parent, TOOLS.parent / 'build')
+
+    def test_reject_unsupported_hosts_and_cross_build_probes(self):
         for params, reason in [
-                ({'flags': ()}, 'Unvalidated build'),
+                ({'flags': (), 'build': '25G451'}, 'Unvalidated build'),
+                ({'flags': (), 'version': '26.7.4'}, 'requires macOS 26.7.5'),
+                ({'flags': (), 'translated': '1'}, 'native Intel'),
+                ({'flags': (), 'uid': 0}, 'non-root'),
                 ({'build': '25G429'}, 'requires exact build'),
                 ({'build': '25G451'}, 'requires exact build'),
                 ({'flags': (FLAG, 'EXS_V6_EXPERIMENTAL_25G429')}, 'Select only one'),

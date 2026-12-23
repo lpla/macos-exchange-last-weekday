@@ -42,4 +42,4 @@ EXS_V6_EXPERIMENTAL_25G450=1 /usr/bin/env python3 tools/probe_coldboot.py
 
 /usr/bin/shasum -a 256 build/experimental-25G450/libExchangeLastWeekdayFix.v6.dylib
 print -- "ISOLATED_LAB_PASSED for 25G450. No live daemon or calendar was modified."
-print -- "Live compatibility and rollback remain unverified."
+print -- "This lab does not check the live service or exercise rollback."

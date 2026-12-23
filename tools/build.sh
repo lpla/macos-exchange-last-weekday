@@ -14,31 +14,28 @@ running_arch="$(/usr/bin/uname -m)"
 
 out_dir="build"
 case "$running_build" in
-  25G241|25G332|25G342|25G429)
+  25G241|25G332|25G342|25G429|25G450)
+    if [[ "$running_build" == 25G450 ]]; then
+      translated="$(/usr/sbin/sysctl -in sysctl.proc_translated)"
+      if [[ "$(/usr/bin/sw_vers -productVersion)" != 26.7.5 ||
+            "${translated:-0}" != 0 || "$EUID" == 0 ]]; then
+        print -u2 -- "Requires macOS 26.7.5 on native Intel as a non-root user."
+        exit 1
+      fi
+    fi
     if [[ $# == 1 && "$1" == "--experimental-25G342" && "$running_build" == 25G342 ]]; then
       out_dir="build/experimental-25G342"
     elif [[ $# == 1 && "$1" == "--experimental-25G429" && "$running_build" == 25G429 ]]; then
       out_dir="build/experimental-25G429"
+    elif [[ $# == 1 && "$1" == "--experimental-25G450" && "$running_build" == 25G450 ]]; then
+      out_dir="build/experimental-25G450"
     elif (( $# != 0 )); then
       print -u2 -- "Unsupported build option. Use an exact-build laboratory option only on its matching build."
       exit 1
     fi
     ;;
-  25G450)
-    if [[ $# != 1 || "${1:-}" != "--experimental-25G450" ]]; then
-      print -u2 -- "25G450 is lab-only. Run zsh tools/run-25g450-lab.sh."
-      exit 1
-    fi
-    translated="$(/usr/sbin/sysctl -in sysctl.proc_translated)"
-    if [[ "$(/usr/bin/sw_vers -productVersion)" != 26.7.5 ||
-          "${translated:-0}" != 0 || "$EUID" == 0 ]]; then
-      print -u2 -- "Requires macOS 26.7.5 on native Intel as a non-root user."
-      exit 1
-    fi
-    out_dir="build/experimental-25G450"
-    ;;
   *)
-    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342, 25G429)."
+    print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342, 25G429, 25G450)."
     exit 1
     ;;
 esac
