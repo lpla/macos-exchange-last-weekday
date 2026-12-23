@@ -58,12 +58,20 @@ The locally tested normal candidate has SHA-256 `dd10bde98c3e2f6972c4bd0b5071f43
 
 The state-specific local updater completed its preflight, verified the old and new SHA-256 digests, created its protected `upgrade-25G429` backup journal, and successfully migrated the existing persistent deployment. The replacement ExchangeSync process (PID 4607) reported `HOOKS_ACTIVE`. The updated monitor independently reported the expected 25G429 build, candidate digest, `OBSERVED_ACTIVE_RECENTLY` and `STATIC_OK`. The updater concluded `UPGRADE_OK` with the watcher enabled. No recovery was required. This establishes live activation of both hooks. The user subsequently confirmed existing and newly created affected recurrences in Apple Calendar and their correct behaviour after reboot. This establishes user-observed functional persistence, not direct post-reboot hook-log verification. Native-service rollback was not exercised on 25G429 because the migration succeeded. The privileged local migration script is not part of this public repository.
 
+## Tahoe 26.7.5 investigation (build 25G450)
+
+**Pending on-device verification.** The opt-in laboratory targets native Intel `25G450` only. Portable tests simulate platform checks and child selection. They cannot establish the behaviour of Apple's private converter.
+
+1. Run `zsh tools/run-25g450-lab.sh` without elevated privileges. Record the stock conversion table. Stop if Apple already maps ordinal 5 to -1 or if the converter differs from the known baseline.
+2. On the affected baseline, expect the normal and transient probes to preserve 4 and map 5 to -1 on import and -1 to 5 on export. The deliberate mismatch must refuse activation and leave both directions unchanged.
+3. Record the normal candidate digest and `ISOLATED_LAB_PASSED` from the same run. Live activation, monitor status, existing and new series, persistence after restart and recovery all require separate evidence.
+
 ## Not tested or not established
 
 - SIP-enabled operation of the experimental v6 library: **not supported**.
 - Tahoe on an OpenCore Legacy Patcher Mac: **not tested**. Earlier Sequoia observations only demonstrated the missing-occurrence symptom, not patch compatibility.
 - Apple Silicon: **not tested** and intentionally rejected by the build configuration.
-- Live deployment on builds other than `25G241`, `25G332`, `25G342` and `25G429`: **not established**. For `25G342` and `25G429`, live hooks and functional recurrence correctness were confirmed on one Intel Mac, and the user reported functional persistence after reboot. Fresh post-reboot hook logs were not supplied for these two builds. Later builds are untested and rejected.
+- Live deployment on builds other than `25G241`, `25G332`, `25G342` and `25G429`: **not established**. For `25G342` and `25G429`, live hooks and functional recurrence correctness were confirmed on one Intel Mac, and the user reported functional persistence after reboot. Fresh post-reboot hook logs were not supplied for these two builds. The standard build rejects later releases, including the lab-only 25G450 candidate.
 - Full absence of races when simultaneously installing two Objective-C method hooks: **not established**. Coordination is internal to this library, not with arbitrary runtime callers.
 - Automatic compatibility with later Apple private API changes: **not established**.
 - Direct capture of the authoritative EWS/Graph payload for the original meeting: **not performed**.

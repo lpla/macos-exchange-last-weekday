@@ -27,7 +27,7 @@ See [technical findings](docs/FINDINGS.md) and [validation and limitations](docs
 - `tools/isolated_eventkit_probe.py`: probes the unmodified private Apple converter in a separate local process with synthetic data; does not access a calendar account.
 - `tools/probe_coldboot.py`: v6 isolated startup and bidirectional conversion tests with Apple private classes. It requires the experimental build artifacts and may crash an isolated process if Apple changes the private ABI.
 - `tools/missing_occurrences.py`: optional local `.ics` placeholder generator. **Not a sync repair**. Do not import blindly; manual placeholders can become inaccurate or duplicate genuine appointments.
-- `tests/`: portable unit tests for the ICS generator.
+- `tests/`: portable tests for the ICS generator, build restrictions and lab selection.
 
 **This repository intentionally does not include privileged installation scripts, a ready-to-run daemon deployment, Apple binaries, customer calendar data, or a packaged dylib.**
 
@@ -35,7 +35,7 @@ See [technical findings](docs/FINDINGS.md) and [validation and limitations](docs
 
 Compare a non-sensitive Exchange test series repeating on the last Tuesday of each month in Outlook on the web and native Apple Calendar. Inspect the imported recurrence rule in Calendar: the affected representation is `5TU` instead of `-1TU`. Never edit real shared meeting series merely to test a workaround.
 
-You can run the portable placeholder-generator tests without changing a calendar:
+You can run the portable tests without changing a calendar:
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -80,6 +80,18 @@ zsh tools/run-25g429-lab.sh
 ```
 
 The lab first tests Apple's unmodified converter, then builds exact-build candidates in `build/experimental-25G429` and runs the normal, transient and deliberate-mismatch probes. It does not change the installed Exchange service or SIP. If the stock converter no longer reproduces the defect, stop and investigate rather than deploying a patch. Standard builds now accept all four tested builds. The local migration succeeded without recovery; the privileged updater remains outside the public repository and is not a general-purpose installer.
+
+## Tahoe 26.7.5 (25G450) • isolated candidate
+
+On a native Intel Mac running exactly 26.7.5 build `25G450`, use a regular user account with the Xcode Command Line Tools and Python 3 available.
+
+```zsh
+zsh tools/run-25g450-lab.sh
+```
+
+The lab checks Apple's converter with synthetic recurrence data first. If ordinal 5 already becomes -1, or any result differs from the previous baseline, it stops before compilation. Keep the output for review. On the known buggy baseline, it builds in `build/experimental-25G450`, verifies signatures, runs three isolated probes and prints the normal candidate's SHA-256 on success. A previous run's files do not establish success.
+
+The standard build still rejects `25G450`. A successful lab run does not change ExchangeSync, calendar data or the installed monitor. An older library built for `25G429` will refuse activation on this build. Check affected meetings in Outlook on the web until live behaviour is verified.
 
 ## Workaround and warnings
 

@@ -20,7 +20,7 @@ PLUGIN = ('/System/Library/PrivateFrameworks/ExchangeSync.framework/Versions/A/'
 # The flag must be carried into each fresh child subprocess.
 BUILT = ROOT / 'build'
 LAB_BUILDS = tuple(
-    build for build in ('25G342', '25G429')
+    build for build in ('25G342', '25G429', '25G450')
     if os.environ.get(f'EXS_V6_EXPERIMENTAL_{build}') == '1'
 )
 if len(LAB_BUILDS) > 1:
@@ -159,13 +159,22 @@ def child(mode):
 
 
 def main():
+    if not __debug__:
+        raise SystemExit('Probe assertions require Python without optimization')
     if sys.platform != 'darwin' or platform.machine() != 'x86_64':
         raise SystemExit('This probe requires macOS Intel x86_64')
     build = subprocess.check_output(
         ['/usr/bin/sw_vers', '-buildVersion'], text=True).strip()
     if LAB_BUILDS and build != LAB_BUILDS[0]:
         raise SystemExit(f'Experimental probe requires exact build {LAB_BUILDS[0]}')
-    if build not in ('25G241', '25G332', '25G342', '25G429'):
+    if LAB_BUILDS == ('25G450',):
+        version = subprocess.check_output(
+            ['/usr/bin/sw_vers', '-productVersion'], text=True).strip()
+        translated = subprocess.check_output(
+            ['/usr/sbin/sysctl', '-in', 'sysctl.proc_translated'], text=True).strip()
+        if version != '26.7.5' or translated not in ('', '0') or os.geteuid() == 0:
+            raise SystemExit('25G450 requires macOS 26.7.5 on native Intel as a non-root user')
+    elif build not in ('25G241', '25G332', '25G342', '25G429'):
         raise SystemExit(f'Unvalidated build: {build}')
     if os.environ.get('EXS_V6_TEST_CHILD'):
         child(os.environ['EXS_V6_TEST_CHILD'])

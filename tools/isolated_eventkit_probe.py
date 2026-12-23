@@ -93,6 +93,9 @@ def main():
         day = msg_int(weekday, selector(b'dayOfTheWeek'))
         number = msg_int(weekday, selector(b'weekNumber'))
         print(f'{value:>9}  -> {day:>16}  {number:>20}', flush=True)
+        if value == 5 and day == 3 and number == -1:
+            raise SystemExit('Stock converter already maps Tuesday ordinal 5 to -1. '
+                             'The original import bug did not reproduce. Stop for review.')
         if day != 3 or number != value:
             raise AssertionError('Unexpected conversion: investigate before patching')
     print('\nProbe passed: input ordinal 5 is passed through unchanged.')

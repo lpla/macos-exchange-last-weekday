@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Build only for individually validated Intel macOS builds.
+# Standard builds require individual Intel macOS validation.
 # Lab builds use separate artifacts for repeatable isolated validation.
 # No installation, SIP modification, daemon operations or calendar access.
 set -euo pipefail
@@ -23,6 +23,19 @@ case "$running_build" in
       print -u2 -- "Unsupported build option. Use an exact-build laboratory option only on its matching build."
       exit 1
     fi
+    ;;
+  25G450)
+    if [[ $# != 1 || "${1:-}" != "--experimental-25G450" ]]; then
+      print -u2 -- "25G450 is lab-only. Run zsh tools/run-25g450-lab.sh."
+      exit 1
+    fi
+    translated="$(/usr/sbin/sysctl -in sysctl.proc_translated)"
+    if [[ "$(/usr/bin/sw_vers -productVersion)" != 26.7.5 ||
+          "${translated:-0}" != 0 || "$EUID" == 0 ]]; then
+      print -u2 -- "Requires macOS 26.7.5 on native Intel as a non-root user."
+      exit 1
+    fi
+    out_dir="build/experimental-25G450"
     ;;
   *)
     print -u2 -- "Unvalidated macOS build: $running_build (supported: 25G241, 25G332, 25G342, 25G429)."
